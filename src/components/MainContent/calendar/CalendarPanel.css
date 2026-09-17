@@ -184,3 +184,16 @@
   overflow: hidden;
   text-overflow: ellipsis; /* 칸 폭보다 길면 "..."로 잘라서 한 줄 유지 */
 }
+
+.calendar-date-cell__more {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0 5px;
+  border: none;
+  background: none;
+  font-size: 10px;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.calendar-date-cell__more:hover { color: var(--text-h); }
