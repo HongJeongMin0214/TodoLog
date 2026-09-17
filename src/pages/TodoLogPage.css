@@ -3,8 +3,22 @@
   height: 100vh;
 }
 
-.todo-log-page > .right-panel {
+/* ActivityBar 오른쪽 전체 영역: 위(화면 최상단 카테고리 바 자리)-아래(드로어+메인) 세로 배치 */
+.todo-log-page__content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0; /* flex 자식이 넘칠 때 찌그러지지 않게 */
+}
+
+.todo-log-page__body {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* 자식(드로어·메인)이 각자 내부 스크롤을 쓸 수 있게 */
+}
+
+.todo-log-page__body > .right-panel {
+  flex: 1;
+  min-width: 0;
   background: var(--bg);
 }

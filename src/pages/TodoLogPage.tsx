@@ -19,8 +19,13 @@ function TodoLogPage() {
         onToggleTodoDrawer={toggleTodoDrawer}
         onSelectMainView={setMainView}
       />
-      <TodoDrawer isOpen={isTodoDrawerOpen} />
-      <MainContent mode={mainView} />
+      {/* 화면 최상단 공용 카테고리 바 자리(아직 안 씀 — 다음 단계에서 조건부로 채워짐) */}
+      <div className="todo-log-page__content">
+        <div className="todo-log-page__body">
+          <TodoDrawer isOpen={isTodoDrawerOpen} />
+          <MainContent mode={mainView} />
+        </div>
+      </div>
     </div>
   )
 }
