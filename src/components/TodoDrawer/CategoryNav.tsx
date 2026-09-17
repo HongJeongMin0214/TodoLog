@@ -26,8 +26,17 @@ interface ColorPickerState {
   top: number
 }
 
-// 카테고리 이름이 길어 가릴 게 없을 때: finalWidth 100px - startWidth 100px = 0px(또는 글자가 넘쳐서 finalWidth가 더 작을 수도 있음)이면 hidden이 0이라 clipPath가 작동(애니메이션 끝나면 transitionend 이벤트 발생함) 안 할 수 있어서,
-// setTimeout으로 0.25초 뒤 무조건 끝냄.
+// el의 지금 실제 폭 중 targetWidth만큼만 남기고 오른쪽을 clip-path로 가린다 (0이면 완전히 가림).
+// open 이펙트의 "시작 폭만 보이게"와 collapseEditField의 "닫을 폭만 보이게"가 공통으로 씀.
+function clipToWidth(el: HTMLElement, targetWidth: number) {
+  const hidden = Math.max(0, el.getBoundingClientRect().width - targetWidth)
+  el.style.clipPath = `inset(0 ${hidden}px 0 0)`
+}
+
+// 펼쳐진 편집 필드(el)를 시작 폭(startWidth)만큼만 보이게(0이면 완전히) 접은 뒤,
+// 다 접히면(transitionend) onDone을 부른다. cancelEdit·cancelAdd가 공통으로 씀.
+// 카테고리 이름이 길어 가릴 게 없을 때(hidden=0)는 clip-path 값이 안 바뀌어 transitionend가
+// 안 오므로, setTimeout으로 0.25초 뒤 무조건 끝나는 안전장치도 같이 둔다.
 function collapseEditField(el: HTMLElement, startWidth: number, onDone: () => void) {
   let done = false
   const finish = () => {
@@ -43,9 +52,7 @@ function collapseEditField(el: HTMLElement, startWidth: number, onDone: () => vo
   el.addEventListener('transitionend', onTransitionEnd)
   const timer = setTimeout(finish, 250) // transition(0.2s)보다 살짝 여유
 
-  const finalWidth = el.getBoundingClientRect().width
-  const hidden = Math.max(0, finalWidth - startWidth) // startWidth: 남기고 싶은 시작 폭
-  el.style.clipPath = `inset(0 ${hidden}px 0 0)`
+  clipToWidth(el, startWidth) // startWidth: 남기고 싶은 시작 폭
 }
 
 function CategoryNav({
@@ -70,7 +77,7 @@ function CategoryNav({
   const editStartWidthRef = useRef(0) // 편집 진입 직전 눌렀던 탭 버튼의 폭(px) — 여기서부터 편집 필드 폭으로 부드럽게 확장
   const dragRef = useRef({ moved: false }) // 드래그로 3px 이상 움직였는지 (클릭 취소 판단용)
 
-  // 카테고리 추가할 때, 인풋박스와 컬러 픽커 모두 보이게 최소 스크롤 함.
+  // 카테고리 추가할 때, 카테고리 추가 버튼들이(입력칸+색상버튼) 짤리지 않게 모두 보이게 최소 스크롤 함.
   useLayoutEffect(() => { // 브라우저가 화면을 그리기 직전에 실행. 화면 깜빡임 현상(플래시) 없이 스타일 미리 세팅할 때 사용. 여기서는 adding 값이 바뀔 때(+ 버튼 눌렀을 때) 실행됨.
     const el = addWrapRef.current
     if (!adding || !el) return // 추가 중이 아니거나, el이 아직 없으면 return
@@ -79,14 +86,14 @@ function CategoryNav({
   }, [adding])
 
   // 편집 시작 시 탭 버튼 폭 → 편집 필드(입력칸+색상+삭제) 폭으로 부드럽게 확장.
-  // clip-path로 witdh를 고정하고 오른쪽을 가렸다 푸는 방식으로
+  // clip-path로 width를 건드리지 않고(즉, width가 변하지 않음.) 오른쪽을 가렸다 푸는 방식으로
   // 스크롤 범위(scrollWidth)가 처음부터 최종 크기로 유지되어 툭 튀는 현상(clamp) 없이 부드럽게 스크롤
   useLayoutEffect(() => {
     const el = editWrapRef.current
     if (!editingId || !el) return
-    const finalWidth = el.getBoundingClientRect().width
-    const hidden = Math.max(0, finalWidth - editStartWidthRef.current)
-    el.style.clipPath = `inset(0 ${hidden}px 0 0)` // edithigId를 변경하면, 화면에 입력칸+컬러차트+삭제버튼(예를들어 150px이면)이 한번에 생성됨. 그래서 생성된 150px를 일단 숨겨 editStartWidthRef(현재 카테고리 이름)만 보이게 함.
+    // editingId를 변경하면 화면에 입력칸+색상+삭제버튼이 한번에 생성됨. 그걸 일단 숨겨
+    // editStartWidthRef(더블클릭한 탭 버튼 폭)만큼만 보이게 함
+    clipToWidth(el, editStartWidthRef.current) //  editWrapRef.current수정 전체 너비 - editStartWidthRef(더블클릭한 탭 버튼 폭) 만큼 clip-path로 숨김.
 
     const frame = requestAnimationFrame(() => { // 브라우저가 다음 화면을 그리기 직전에 해당 함수 실행하는 예약 함수. 
     // requestAnimationFrame함수 없이 입력칸+컬러차트+삭제버튼을 숨겼다가 바로 풀어주면 아주 빠르게 한번에 커져 버려서 애니메이션 안 걸림. 
@@ -103,12 +110,12 @@ function CategoryNav({
     if (!el) return
     const onWheel = (e: WheelEvent) => {
       if (e.deltaY === 0) return
-      if (el.scrollWidth <= el.clientWidth) return // scrollWidth: 전체 내용 폭 clientWidth: 지금 화면에 보이는 상자 크기. el.scrollWidth <= el.clientWidt: 카테고리 새구사 적어 화면 밖으로 나간 내용이 없음.
+      if (el.scrollWidth <= el.clientWidth) return // scrollWidth: 전체 내용 폭, clientWidth: 지금 화면에 보이는 상자 크기. el.scrollWidth <= el.clientWidth: 카테고리 버튼이 적어 화면 밖으로 나간 내용이 없음.
       e.preventDefault() // 세로 스크롤 막기
       el.scrollLeft += e.deltaY // 세로로 굴린 휠 값(deltaY)을 가로 스크롤 위치(scrollLegt)에 더해줌.
     }
     el.addEventListener('wheel', onWheel, { passive: false }) // passive: false로 preventDefault 사용 가능하게
-    return () => el.removeEventListener('wheel', onWheel) // removeEventListener은 등록만 해두고 대기 상태로 들어감. useEffect의 return(클린업 함수)는 컴포넌트가 화면에서 완전히 사라질 때 실행됨. 
+    return () => el.removeEventListener('wheel', onWheel) // removeEventListener은 등록만 해두고 대기 상태로 들어감. useEffect의 return(클린업 함수)는 컴포넌트가 화면에서 사라질 때(unmount) 그리고 의존성 배열 값이 바뀌어 effect가 다시 실행되기 직전에 실행됨. 
   }, []) // []: 컴포넌트가 처음 화면에 렌더링될 때 한 번 실행.
 
   // 카테고리 바를 가로로 스크롤하면 열려있던 색상 팝오버는 트리거 위치가 어긋나므로 닫음
@@ -178,14 +185,14 @@ function CategoryNav({
   const cancelAdd = () => {
     setPendingColor(DEFAULT_CATEGORY_COLOR) // 추가를 위해 선택했던 색상을 기본값으로 되돌림.
     setColorPicker((cur) => (cur?.target === 'add' ? null : cur)) // 현재 열려 있는 컬러 픽커의 대상이 추가 버튼이면 컬러 픽커를 닫고, 다른 곳에서 연 컬러 픽커라면 그대로 유지.
-    const el = addWrapRef.current
+    const el = addWrapRef.current // addWrapRef: 카테고리 추가 시의 인풋창 + 색상 버튼
     if (!el) { // 요소를 못 찾으면 애니메이션 없이 바로 종료
       setAdding(false)
       setName('')
       return
     }
     // 0: "+" 버튼 크기에 맞추지 않고 왼쪽으로 끝까지(0폭) 접음 → 다 닫힌 뒤 그 자리에 "+"가 새로 나타남.
-    collapseEditField(el, 0, () => {
+    collapseEditField(el, 0, () => { // (hidden = fullWidth(인풋창 + 색상버튼) - 0 = fullWidth이라 완전히 닫힘.
       setAdding(false)
       setName('')
     })
@@ -197,8 +204,8 @@ function CategoryNav({
     cancelAdd()
   }
 
-  const startEdit = (id: string, current: string, triggerEl: HTMLElement) => { // id: 편집할 카테고리 id, current: 현재 이름, triggerEl: 더블클릭한 탭 버튼(시작 폭 측정용)
-    editStartWidthRef.current = triggerEl.getBoundingClientRect().width
+  const startEdit = (id: string, current: string, triggerEl: HTMLElement) => { // id: 편집할 카테고리 id, current: 현재 이름, triggerEl: 더블클릭한 카테고리 탭 버튼(시작 폭 측정용)
+    editStartWidthRef.current = triggerEl.getBoundingClientRect().width // editStartWidthRef: 더블 클릭한 카테고리 탭 버튼의 너비
     setEditingId(id) // 지금 수정할 카테고리의 ID를 기억함. 여기서 editingId에 기존 카테고리의 id가 들어감.
     setEditName(current)  // 현재 이름을 input에 표시
   }
@@ -214,7 +221,10 @@ function CategoryNav({
       setEditName('')
       return
     }
-    collapseEditField(el, editStartWidthRef.current, () => {
+    collapseEditField(el, editStartWidthRef.current, () => { // 이때, 카테고리 이름이 길어 탭 버튼이 더 길면 
+    // editWrapRef(인풋창, 색상버튼, 삭제의 너비. 고정.) - editStartWidthRef(더블 클릭한 카테고리 탭 버튼의 너비) = 음수 또는 0이 나와
+    // hidden이 0이라 줄일 게 없어짐. 그럼 hidden=0은 clip-path 값이 안 바뀌어 transitionend가 안 오므로
+    // 따라서, collapseEditField에 setTimeout으로 0.25초 뒤 무조건 끝나는 안전장치도 같이 둔다.
       setEditingId(null)
       setEditName('')
     })
