@@ -11,9 +11,12 @@ import CompletedSection from './CompletedSection'
 
 interface TodoDrawerProps {
   isOpen: boolean
+  // 카테고리 바를 드로어 안에서 그릴지 여부. 캘린더 화면에서는 화면 최상단 공용 바가 대신하므로 false로 넘어옴.
+  // 지금 단계에서는 항상 true로만 쓰여서 동작 변화는 없음 — 다음 단계에서 실제로 false를 넘기게 됨.
+  showCategoryBar?: boolean
 }
 
-function TodoDrawer({ isOpen }: TodoDrawerProps) {
+function TodoDrawer({ isOpen, showCategoryBar = true }: TodoDrawerProps) {
   // 선택한 날짜는 메인 패널의 캘린더 화면과도 공유하므로 store에서 가져온다
   // (선택 카테고리도 같은 선택 상태라 함께 store에 둠 — 캘린더 화면·CategoryBar에서도 씀)
   const selectedDate = useSelectionStore((s) => s.selectedDate)
@@ -55,7 +58,7 @@ function TodoDrawer({ isOpen }: TodoDrawerProps) {
           )}
         </div>
 
-        <CategoryBar />
+        {showCategoryBar && <CategoryBar />}
 
         <div className="todo-drawer__scroll">
           {visibleCategories.map((category) => (
