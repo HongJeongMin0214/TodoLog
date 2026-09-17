@@ -32,7 +32,7 @@
   line-height: 1.4;
   padding: 3px 6px;
   border-radius: 4px;
-  color: #fff;
+  color: var(--text-h);
   overflow-wrap: anywhere; /* 긴 텍스트는 줄바꿈 (더보기 목록은 잘라내지 않고 다 보여줌) */
 }
 .day-todos-popover__item--done {

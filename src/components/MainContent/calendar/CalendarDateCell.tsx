@@ -40,9 +40,12 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
       ? todos
       : todos.filter((t) => t.categoryId === selectedCategoryId)
 
-  // 카테고리가 삭제됐을 수도 있으니 못 찾으면 기본색으로
-  const colorFor = (categoryId: string) =>
-    categories.find((c) => c.id === categoryId)?.color ?? DEFAULT_CATEGORY_COLOR
+  // 카테고리가 삭제됐을 수도 있으니 못 찾으면 기본색으로. 30% 정도로 옅게 섞어서(color-mix) 배경에
+  // 반투명하게 깔고, 글자는 var(--text-h)(라이트=검정/다크=흰색)로 둬서 어떤 카테고리 색이든 잘 읽히게 함
+  const colorFor = (categoryId: string) => {
+    const base = categories.find((c) => c.id === categoryId)?.color ?? DEFAULT_CATEGORY_COLOR
+    return `color-mix(in srgb, ${base} 30%, transparent)` // color-mix(색상공간, 색상1 비율, 색상2 비율)
+  }
 
   const shownTodos = visibleTodos.slice(0, MAX_VISIBLE_TODOS)
   const overflowCount = visibleTodos.length - shownTodos.length
