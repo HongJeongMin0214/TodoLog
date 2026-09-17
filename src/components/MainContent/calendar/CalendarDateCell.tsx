@@ -21,9 +21,20 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
     .trim()
 
   return (
-    <button type="button" className={classes} onClick={() => setSelectedDate(key)}>
+    <div
+      className={classes}
+      role="button"
+      tabIndex={0}
+      onClick={() => setSelectedDate(key)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault() // 스페이스바의 기본 동작(페이지 스크롤) 방지
+          setSelectedDate(key)
+        }
+      }}
+    >
       <span className="calendar-date-cell__num">{date.getDate()}</span>
-    </button>
+    </div>
   )
 }
 
