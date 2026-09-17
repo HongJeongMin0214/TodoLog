@@ -7,7 +7,7 @@
 .calendar-panel {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;                 /* 화면 최상단 카테고리 바만큼 줄어든 부모 높이에 맞춤 (뷰포트 전체 높이 아님) */
 }
 
 /* 왼쪽 빈칸(1fr) · 가운데 연월 그룹(auto) · 오른쪽 버튼 그룹(1fr) */
@@ -15,7 +15,7 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr; /* 3등분 */
   align-items: center;
-  padding: 12px 16px;
+  padding: 6px 16px 12px 16px;
 }
 
 .calendar-header__month {

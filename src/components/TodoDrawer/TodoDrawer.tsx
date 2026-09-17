@@ -51,14 +51,14 @@ function TodoDrawer({ isOpen, showCategoryBar = true }: TodoDrawerProps) {
       aria-hidden={!isOpen}
     >
       <div className="todo-drawer__inner">
+        {showCategoryBar && <CategoryBar />}
+        
         <div className="todo-drawer__date">
           <span>{formatShortDate(selectedDate)}</span>
           {selectedDate === todayKey() && (
             <span className="todo-drawer__today">오늘</span>
           )}
         </div>
-
-        {showCategoryBar && <CategoryBar />}
 
         <div className="todo-drawer__scroll">
           {visibleCategories.map((category) => (
