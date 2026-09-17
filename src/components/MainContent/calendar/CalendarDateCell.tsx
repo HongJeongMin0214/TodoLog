@@ -1,6 +1,7 @@
 import { toDateKey, todayKey } from '../../../lib/date'
 import useSelectionStore, { ALL_CATEGORIES } from '../../../store/useSelectionStore'
 import useTodoStore from '../../../store/useTodoStore'
+import useCategoryStore, { DEFAULT_CATEGORY_COLOR } from '../../../store/useCategoryStore'
 
 interface CalendarDateCellProps {
   date: Date
@@ -13,6 +14,7 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
   const setSelectedDate = useSelectionStore((s) => s.setSelectedDate)
   const selectedCategoryId = useSelectionStore((s) => s.selectedCategoryId) // 카테고리 nav에서 고른 카테고리
   const todosByDate = useTodoStore((s) => s.todosByDate)
+  const categories = useCategoryStore((s) => s.categories)
 
   // 이 날짜의 할 일 중, 카테고리 nav에서 선택한 카테고리에 해당하는 것만 (전체면 다 보여줌)
   const todos = todosByDate[key] ?? []
@@ -20,6 +22,10 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
     selectedCategoryId === ALL_CATEGORIES
       ? todos
       : todos.filter((t) => t.categoryId === selectedCategoryId)
+
+  // 카테고리가 삭제됐을 수도 있으니 못 찾으면 기본색으로
+  const colorFor = (categoryId: string) =>
+    categories.find((c) => c.id === categoryId)?.color ?? DEFAULT_CATEGORY_COLOR
 
   const classes = [
     'calendar-date-cell',
@@ -45,10 +51,14 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
     >
       <span className="calendar-date-cell__num">{date.getDate()}</span>
 
-      {/* 임시: 텍스트만 한 줄씩 (색상·개수 제한·더보기는 다음 단계에서) */}
+      {/* 임시: 개수 제한·더보기는 다음 단계에서 */}
       <ul className="calendar-date-cell__todos">
         {visibleTodos.map((t) => (
-          <li key={t.id} className="calendar-date-cell__todo">
+          <li
+            key={t.id}
+            className="calendar-date-cell__todo"
+            style={{ background: colorFor(t.categoryId) }}
+          >
             {t.text}
           </li>
         ))}

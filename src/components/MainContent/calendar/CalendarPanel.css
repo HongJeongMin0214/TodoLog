@@ -177,4 +177,10 @@
 .calendar-date-cell__todo {
   font-size: 11px;
   line-height: 1.4;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #fff; /* 카테고리 색이 다양해서(밝은 색 포함) 배경 대비는 흰 글자로 통일 */
+  white-space: nowrap; /* 줄바꿈 안 함 */
+  overflow: hidden;
+  text-overflow: ellipsis; /* 칸 폭보다 길면 "..."로 잘라서 한 줄 유지 */
 }
