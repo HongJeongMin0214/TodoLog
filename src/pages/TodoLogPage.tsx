@@ -1,6 +1,7 @@
 import ActivityBar from '../components/ActivityBar/ActivityBar'
 import TodoDrawer from '../components/TodoDrawer/TodoDrawer'
 import MainContent from '../components/MainContent/MainContent'
+import CategoryBar from '../components/CategoryBar/CategoryBar'
 import useUiStore from '../store/useUiStore'
 import './TodoLogPage.css'
 
@@ -11,6 +12,11 @@ function TodoLogPage() {
   const toggleTodoDrawer = useUiStore((s) => s.toggleTodoDrawer)
   const setMainView = useUiStore((s) => s.setMainView)
 
+  // 캘린더 화면은 드로어가 열려있든 닫혀있든 화면 최상단 공용 바 하나로 (드로어+캘린더가 필터를 공유)
+  const showSharedCategoryBar = mainView === 'calendar'
+  // 메모 화면은 공용 바가 없으니, 드로어가 열려있을 때만 드로어 자신의 상단에 바를 둠
+  const showDrawerCategoryBar = mainView === 'memo' && isTodoDrawerOpen
+
   return (
     <div className="todo-log-page">
       <ActivityBar
@@ -19,10 +25,14 @@ function TodoLogPage() {
         onToggleTodoDrawer={toggleTodoDrawer}
         onSelectMainView={setMainView}
       />
-      {/* 화면 최상단 공용 카테고리 바 자리(아직 안 씀 — 다음 단계에서 조건부로 채워짐) */}
       <div className="todo-log-page__content">
+        {showSharedCategoryBar && (
+          <div className="todo-log-page__category-bar">
+            <CategoryBar />
+          </div>
+        )}
         <div className="todo-log-page__body">
-          <TodoDrawer isOpen={isTodoDrawerOpen} />
+          <TodoDrawer isOpen={isTodoDrawerOpen} showCategoryBar={showDrawerCategoryBar} />
           <MainContent mode={mainView} />
         </div>
       </div>

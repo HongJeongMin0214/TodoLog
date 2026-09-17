@@ -11,6 +11,13 @@
   min-width: 0; /* flex 자식이 넘칠 때 찌그러지지 않게 */
 }
 
+/* 화면 최상단 공용 카테고리 바(캘린더 화면 전용). CategoryNav의 오른쪽 -16px 마진이 여기서도
+   먹기 때문에 좌우 16px 패딩을 맞춰둠 — 세부 스타일은 다음 단계에서 다듬음 */
+.todo-log-page__category-bar {
+  padding: 0 16px;
+  background: var(--bg);
+}
+
 .todo-log-page__body {
   display: flex;
   flex: 1;

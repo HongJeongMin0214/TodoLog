@@ -7,7 +7,7 @@ interface MainContentProps {
 
 function MainContent({ mode }: MainContentProps) {
   return (
-    <section className="right-panel flex-1">
+    <section className="right-panel">
       {mode === 'memo' ? <MemoPanel /> : <CalendarPanel />}
     </section>
   )
