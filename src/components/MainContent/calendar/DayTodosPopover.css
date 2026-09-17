@@ -1,0 +1,41 @@
+.day-todos-popover {
+  width: 220px;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 8px;
+}
+
+.day-todos-popover__header {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-h);
+  margin-bottom: 6px;
+}
+
+.day-todos-popover__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.day-todos-popover__item {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: #fff;
+  overflow-wrap: anywhere; /* 긴 텍스트는 줄바꿈 (더보기 목록은 잘라내지 않고 다 보여줌) */
+}
+.day-todos-popover__item--done {
+  opacity: 0.55;
+  text-decoration: line-through;
+}

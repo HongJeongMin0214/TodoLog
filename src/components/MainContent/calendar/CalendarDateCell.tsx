@@ -1,7 +1,9 @@
-import { toDateKey, todayKey } from '../../../lib/date'
+import { useState } from 'react'
+import { toDateKey, todayKey, formatShortDate } from '../../../lib/date'
 import useSelectionStore, { ALL_CATEGORIES } from '../../../store/useSelectionStore'
 import useTodoStore from '../../../store/useTodoStore'
 import useCategoryStore, { DEFAULT_CATEGORY_COLOR } from '../../../store/useCategoryStore'
+import DayTodosPopover from './DayTodosPopover'
 
 interface CalendarDateCellProps {
   date: Date
@@ -9,6 +11,19 @@ interface CalendarDateCellProps {
 }
 
 const MAX_VISIBLE_TODOS = 3
+const POPOVER_WIDTH = 220 // DayTodosPopover.css의 width와 맞춤 (화면 밖으로 안 나가게 clamp할 때 씀)
+const POPOVER_MAX_HEIGHT = 280 // 위/아래 중 어느 쪽에 펼지 정할 때 씀
+
+// 팝오버가 화면 밖으로 안 나가도록: 트리거(더보기 버튼) 기준 위치를 계산
+function popoverPositionFor(triggerRect: DOMRect) {
+  const left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - POPOVER_WIDTH - 8))
+  const spaceBelow = window.innerHeight - triggerRect.bottom
+  // 아래로 펼 공간이 부족하고 위로 펼 공간이 더 넓으면 위로 펼침
+  if (spaceBelow < POPOVER_MAX_HEIGHT && triggerRect.top > spaceBelow) {
+    return { left, bottom: window.innerHeight - triggerRect.top + 4 }
+  }
+  return { left, top: triggerRect.bottom + 4 }
+}
 
 function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
   const key = toDateKey(date)
@@ -31,6 +46,11 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
 
   const shownTodos = visibleTodos.slice(0, MAX_VISIBLE_TODOS)
   const overflowCount = visibleTodos.length - shownTodos.length
+
+  // 더보기 팝오버 위치 (null이면 닫힘). left + (top 또는 bottom)
+  const [morePos, setMorePos] = useState<{ left: number; top?: number; bottom?: number } | null>(
+    null,
+  )
 
   const classes = [
     'calendar-date-cell',
@@ -68,15 +88,33 @@ function CalendarDateCell({ date, inMonth }: CalendarDateCellProps) {
         ))}
       </ul>
 
-      {/* 더보기 버튼: 셀 클릭(날짜 선택)과 겹치지 않게 stopPropagation. 팝오버 열기는 다음 단계 */}
+      {/* 더보기 버튼: 셀 클릭(날짜 선택)과 겹치지 않게 stopPropagation */}
       {overflowCount > 0 && (
         <button
           type="button"
           className="calendar-date-cell__more"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            setMorePos(popoverPositionFor(e.currentTarget.getBoundingClientRect()))
+          }}
         >
           {overflowCount}개 더보기
         </button>
+      )}
+
+      {morePos && (
+        <div
+          // overflow:hidden인 셀·그리드 밖으로 나가야 해서 position:fixed로 뷰포트 기준 배치
+          style={{ position: 'fixed', left: morePos.left, top: morePos.top, bottom: morePos.bottom, zIndex: 30 }}
+          onClick={(e) => e.stopPropagation()} // 팝오버 클릭이 셀의 onClick(날짜 선택)까지 안 가도록
+        >
+          <DayTodosPopover
+            dateLabel={formatShortDate(key)}
+            todos={visibleTodos}
+            colorFor={colorFor}
+            onClose={() => setMorePos(null)}
+          />
+        </div>
       )}
     </div>
   )
