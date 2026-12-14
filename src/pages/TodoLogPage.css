@@ -12,9 +12,10 @@
 }
 
 /* 화면 최상단 공용 카테고리 바(캘린더 화면 전용). CategoryNav의 오른쪽 -16px 마진이 여기서도
-   먹기 때문에 좌우 16px 패딩을 맞춰둠 — 세부 스타일은 다음 단계에서 다듬음 */
+   먹기 때문에 좌우 16px 패딩을 맞춰두고, 위쪽 패딩도 drawer__inner의 위쪽 패딩(6px)과 맞춰서
+   메모 화면 + 드로어 안에 있을 때와 같은 위치에 보이게 함 */
 .todo-log-page__category-bar {
-  padding: 0 16px;
+  padding: 6px 16px 0;
   background: var(--bg);
 }
 

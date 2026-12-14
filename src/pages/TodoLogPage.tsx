@@ -7,6 +7,8 @@ import './TodoLogPage.css'
 
 function TodoLogPage() {
   // 드로어 열림·메인 뷰는 캘린더 화면·카테고리 바에서도 읽으므로 store에서 가져온다
+  // Zustand 스토어에서 상태를 구독 중(가져다 쓰고 있음). 
+  // 따라서 TodoLogPage가 구독하고 있는 상태가 바뀌면, 리액트가 이를 감지하고 함수 전체를 다시 실행(리렌더링)함.
   const isTodoDrawerOpen = useUiStore((s) => s.isTodoDrawerOpen)
   const mainView = useUiStore((s) => s.mainView)
   const toggleTodoDrawer = useUiStore((s) => s.toggleTodoDrawer)
